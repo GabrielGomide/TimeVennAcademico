@@ -1,0 +1,408 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+<link rel="stylesheet" href="{% static 'main/index.css' %}">
+<link rel="stylesheet" href="{% static 'main/fs.css' %}">
+<title>Controle geral</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f3f7f6;
+  margin: 0;
+  padding: 40px;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* CARD */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+  padding: 26px;
+}
+
+.card-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+/* LIST */
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.list li {
+  margin-bottom: 14px;
+}
+
+.list button,
+.list a {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: none;
+  border-left: 6px solid rgb(52,186,156);
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  color: #333;
+}
+
+.list button:hover,
+.list a:hover {
+  transform: translateY(-2px);
+}
+
+/* GREEN BUTTON */
+.green-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: rgb(52,186,156);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* EMPTY */
+.empty {
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  font-size: 18px;
+}
+
+/* TABLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+td {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.actions {
+  text-align: right;
+}
+
+.actions button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.actions a {
+  margin-left: 10px;
+  text-decoration: none;
+  font-size: 16px;
+}
+
+/* FORM */
+form {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+.submit_form_btn {
+    width:30%;
+}
+
+table a {
+  color: black;
+}
+
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<!-- CONTROLE GERAL -->
+<div class="card" style="margin-bottom:30px">
+  <div class="card-title">Controle geral</div>
+  <p style="margin:0;color:#555">Área destinada a controles globais.</p>
+</div>
+
+<!-- MAIN GRID -->
+<div class="grid">
+
+<!-- LEFT -->
+<div class="card">
+  <div class="card-title">Área do Conhecimento</div>
+  <ul class="list">
+    {% for a in areas %}
+        <li><button onclick="selectArea('{{a.name}}')">{{a.name}}</button></li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- RIGHT -->
+<div class="card" id="rightCard">
+  <div class="empty">Selecione uma área do conhecimento</div>
+</div>
+</div>
+
+<!-- BOTTOM -->
+<div class="card" id="bottomCard">
+  <div class="container">
+    <table>
+    <thead>
+    <tr>
+        <th align="left">Nome</th>
+        <!--<th width="120">Ações</th>-->
+    </tr>
+    </thead>
+    <tbody id="tree"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+const subareas = {
+    {% for a in areas %}
+        "{{a.name}}": [
+            {% for sa in a.subarea_set.all %}
+                ["{{sa.id}}", "{{sa.name}}"],
+            {% endfor %}
+        ], 
+    {% endfor %}
+};
+
+let currentArea = null;
+
+function selectArea(area) {
+  currentArea = area;
+
+  document.getElementById("rightCard").innerHTML = `
+    <div class="card-title">${area}</div>
+    <ul class="list">
+      ${subareas[area].map(s => `
+        <li>
+          <a href="area_editor/${s[0]}">
+            <span>${s[1]}</span>
+            <span>${iconFor(s[0])}</span>
+          </a>
+        </li>`).join("")}
+    </ul>
+  `;
+}
+
+function iconFor(id) {
+  const icons = {
+    {% for a in areas %}
+        {% for sa in a.subarea_set.all %}
+            "{{sa.id}}": "{{sa.emoji}}",
+        {% endfor %}
+    {% endfor %}
+  };
+  return icons[id] || "📘";
+}
+</script>
+
+<script>
+const data = {
+    name: "Time Venn",
+    children: [
+        {% for area in areas %}
+          {
+            name: '{{area.name}}',
+            children: [
+              {% for sa in area.subarea_set.all %}
+                {
+                  name: `<a href="area_editor/{{sa.id}}">{{sa.name}}</a>`,
+                  children: [
+                    {% for exam in sa.exam_set.all %}
+                      {
+                        name: `<a href="exam_editor/{{exam.id}}">{{exam.abbreviations}}</a>`,
+                        children: [
+                          {% for edition in exam.edition_set.all %}
+                            {
+                              name: `<a href="edition_editor/{{edition.id}}">{{edition.name}}</a>`,
+                              children: [
+                                {% for level in edition.level_set.all %}
+                                  {
+                                    name: `<a href="level_editor/{{level.id}}">{{level.name}}</a>`,
+                                    children: [
+                                      {% for phase in level.phase_set.all %}
+                                        {
+                                          name: 'Fase {{phase.index}}',
+                                          children: [
+                                            {% for question in phase.question_set.all %}
+                                              {
+                                                name: 'Questão {{question.get_position}}',
+                                                children: []
+                                              },
+                                            {% endfor %}
+                                          ]
+                                        },
+                                      {% endfor %}
+                                    ]
+                                  },
+                                {% endfor %}
+                              ]
+                            },
+                          {% endfor %}
+                        ]
+                      },
+                    {% endfor %}
+                  ]
+                },
+              {% endfor %}
+            ]
+          },
+        {% endfor %}
+    ],
+};
+
+let rowId = 0;
+const MAX_INITIAL_LEVEL = 3;
+
+const level_editable = [1, 2, 3, 4, 5];
+const level_deletable = [6, 7];
+const level_privacy = [1, 2, 3, 4, 5, 6, 7];
+
+function renderNode(node, level, parentId = null) {
+    const id = ++rowId;
+
+    const tr = document.createElement("tr");
+    tr.dataset.id = id;
+    tr.dataset.parent = parentId ?? "";
+    tr.dataset.level = level;
+    tr.dataset.expanded = level < MAX_INITIAL_LEVEL ? "true" : "false";
+
+    if (level > MAX_INITIAL_LEVEL) {
+        tr.classList.add("hidden-row");
+    }
+
+    const nameTd = document.createElement("td");
+    const nameDiv = document.createElement("div");
+    nameDiv.className = "name-cell";
+
+    for (let i = 0; i < level; i++) {
+        nameDiv.appendChild(document.createElement("span")).className = "indent";
+    }
+
+    const toggle = document.createElement("span");
+    toggle.className = "toggle";
+    
+    const isExpanded = level < MAX_INITIAL_LEVEL;
+    toggle.textContent = node.children.length
+        ? (isExpanded ? "▼" : "▶")
+        : "";
+    
+        toggle.onclick = () => {
+        if (node.children.length) toggleNode(id, toggle);
+    };
+
+    const name = document.createElement("span");
+    name.innerHTML = node.name;
+
+    nameDiv.append(toggle, name);
+    nameTd.appendChild(nameDiv);
+
+    const actionsTd = document.createElement("td");
+    let actionsStr = `<div class="actions">`;
+    
+    /*
+    if (level_editable.includes(level)) { actionsStr += `<td><span title="Edit">✏️</span></td>`; } else { actionsStr += '<td></td>'; }
+    if (level_deletable.includes(level)) { actionsStr += `<td><span title="Delete">🗑️</span></td>`; } else { actionsStr += '<td></td>'; }
+    if (level_privacy.includes(level)) { actionsStr += `<td><span title="Visibility">👁️</span></td>`; } else { actionsStr += '<td></td>'; }
+
+      actionsStr += '</div>';
+
+    actionsTd.innerHTML = actionsStr;
+    */
+    tr.append(nameTd);
+    
+    document.getElementById("tree").appendChild(tr);
+
+    node.children.forEach(child => renderNode(child, level + 1, id));
+}
+
+function toggleNode(parentId, toggle) {
+    const parentRow = document.querySelector(`tr[data-id='${parentId}']`);
+    const isExpanded = parentRow.dataset.expanded === "true";
+
+    parentRow.dataset.expanded = isExpanded ? "false" : "true";
+    toggle.textContent = isExpanded ? "▶" : "▼";
+
+    const children = document.querySelectorAll(`tr[data-parent='${parentId}']`);
+    children.forEach(row => {
+        if (isExpanded) {
+            hideSubtree(row);
+        } else {
+            showSubtree(row);
+        }
+    });
+}
+
+function hideSubtree(row) {
+    row.classList.add("hidden-row");
+    const id = row.dataset.id;
+    document
+        .querySelectorAll(`tr[data-parent='${id}']`)
+        .forEach(child => hideSubtree(child));
+}
+
+function showSubtree(row) {
+    row.classList.remove("hidden-row");
+    if (row.dataset.expanded === "true") {
+        const id = row.dataset.id;
+        document
+            .querySelectorAll(`tr[data-parent='${id}']`)
+            .forEach(child => showSubtree(child));
+    }
+}
+
+renderNode(data, 0);
+</script>
+
+</body>
+</html>

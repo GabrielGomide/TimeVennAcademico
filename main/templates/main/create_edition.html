@@ -1,0 +1,133 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+  <link rel="stylesheet" href="{% static 'main/index.css' %}">
+  <title>Criar Edição da {{exam.abbreviations}}</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f3f7f6;
+      margin: 0;
+      padding: 50px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .main-container {
+      width: 90%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+      padding: 28px;
+      position: relative;
+    }
+
+    .back-link {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgb(52, 186, 156);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(52, 186, 156, 0.12);
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 30px;
+      color: #222;
+      text-align: center;
+    }
+
+    /* FORM */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    select {
+      background: #fff;
+    }
+
+    .submit-button {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: rgb(52, 186, 156);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(52, 186, 156, 0.4);
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .submit-button:hover {
+      background: rgb(42, 166, 138);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="main-container">
+    <a href="../exam_editor/{{exam.id}}" class="back-link">← Voltar ao editor da {{exam.abbreviations}}</a>
+    <br><br>
+    <div class="title">Criar Edição</div>
+
+    <form action="" method="POST">
+        {% csrf_token %}
+      <div>
+        <label>Nome</label><br>
+        <input type="text" name="edition_name" placeholder="Nome da edição" requited>
+      </div>
+      <button type="submit" class="submit-button">Criar edição</button>
+    </form>
+  </div>
+
+</body>
+</html>

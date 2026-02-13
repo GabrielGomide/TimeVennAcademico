@@ -1,0 +1,168 @@
+* {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f3f7f6;
+  margin: 0;
+  padding: 120px 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  width: 100%;
+  max-width: 900px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.14);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* FORM */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+input[type='text'] {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #ccc;
+  resize: vertical;
+  font-size: 15px;
+}
+
+/* FIELD BLOCK */
+.field-block {
+  position: relative;
+}
+
+/*.delete-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border: none;
+  background: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #c44;
+}*/
+
+.image-field .delete-btn {
+    top: auto;
+}
+
+/* IMAGE INPUT */
+.file-wrapper {
+  border: 2px dashed rgb(52,186,156);
+  border-radius: 14px;
+  padding: 15px 10px;
+  text-align: center;
+  color: rgb(52,186,156);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.image-field {
+    margin: 20px 0px 40px;
+}
+
+.file-wrapper:hover {
+  background: rgba(52,186,156,0.06);
+}
+
+.file-wrapper span {
+  display: block;
+  margin-top: 8px;
+  font-weight: normal;
+  font-size: 14px;
+  color: #555;
+}
+
+.field-block span {
+    align-items: center;
+    text-align: center;
+}
+
+input[type='file'] {
+    display: none;
+}
+
+.file-wrapper input {
+  display: none;
+}
+
+/* BUTTONS */
+.actions {
+  display: flex;
+  gap: 14px;
+}
+
+.green-btn {
+  padding: 15px 26px;
+  border-radius: 14px;
+  border: none;
+  background: rgb(52,186,156);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.outline-btn {
+  padding: 15px 26px;
+  border-radius: 14px;
+  border: 2px solid rgb(52,186,156);
+  background: #fff;
+  color: rgb(52,186,156);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* SUBMIT */
+.submit-btn {
+  padding: 16px;
+  border-radius: 16px;
+  border: none;
+  background: rgb(52,186,156);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.file_div {
+  margin: 20px 0px;
+}
+
+#imageBlockTemplate { display: none; }
+
+h2.rich_label {
+    font-size: 15px;
+    margin-bottom: -10px;
+    font-weight: 600;
+    color: #222;
+}

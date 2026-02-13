@@ -1,0 +1,46 @@
+body {
+    background: #f4f6f8;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+}
+
+.editor {
+  min-height: 150px;
+  padding: 10px;
+  border-radius: 0px 0px 10px 10px;
+  line-height: 1.4;
+  outline: none;
+  white-space: pre-wrap;
+}
+
+.toolbar {
+    border-radius: 10px 10px 0px 0px;
+}
+
+.editor-container {
+    margin-bottom: 30px;
+}
+
+.boxed {
+    border: 2px solid #000;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.math {
+    font-size: 1.1em;
+}
+
+.addTextContainer, .addTextTemplate {
+    border-radius: 8px;
+    width: 100%;
+    position: relative;
+    margin: 20px 0px;
+    padding-bottom: 0px;
+    display: none;
+}
+
+.addYTTemplate {
+    display: none;
+}

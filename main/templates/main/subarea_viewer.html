@@ -1,0 +1,112 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>{{subarea.name}} – Provas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+    <link rel="stylesheet" href="{% static 'main/navbar.css' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .exam-title {
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+        }
+
+        .level {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        .level-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .phase-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .phase-link {
+            display: block;
+            padding: 14px 18px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #1e40af;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .phase-link:hover {
+            background: #e0e7ff;
+            transform: translateX(4px);
+        }
+
+        .back-link {
+          margin-left: 10px;
+          font-size: 13px;
+          font-weight: 600;
+          color: rgb(52, 186, 156);
+          text-decoration: none;
+          padding: 6px 10px;
+          border-radius: 8px;
+          transition: background 0.2s ease;
+        }
+
+        .back-link:hover {
+          background: rgba(52, 186, 156, 0.12);
+        }
+    </style>
+</head>
+
+<body>
+<nav class="navbar">
+    <img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+    <ul class="nav-links">
+      <li><a id="experiments" href="experiments/"></a></li>
+    </ul>
+</nav>
+
+<a href="../area/{{subarea.area.id}}" class="back-link">← Voltar aos conteúdos de {{subarea.area.name}}</a>
+
+<div class="container">
+    <h1 class="exam-title">{{subarea.name}}</h1>
+
+    <div class="level">
+        <div class="level-title">Provas</div>
+        <div class="phase-list">
+            {% for exam in exams %}
+                <a href="../prova/{{exam.id}}" class="phase-link">{{exam.name}}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

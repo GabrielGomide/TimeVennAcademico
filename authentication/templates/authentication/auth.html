@@ -1,0 +1,145 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Time Venn - Auth</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+  <link rel="stylesheet" href="{% static 'main/index.css' %}">
+  <link rel="stylesheet" href="{% static 'authentication/auth.css' %}">
+</head>
+<body>
+  <div class="form-wrapper">
+    <div class="form-toggle">
+      <button id="login_btn" {% if not signup %}class="active"{% endif %} onclick="toggleForm('login')">Entrar</button>
+      <button id="signup_btn" {% if signup %}class="active"{% endif %} onclick="toggleForm('signup')">Criar conta</button>
+    </div>
+
+    <form action='' method='POST' id="loginForm" {% if not signup %}class="active"{% endif %} autocomplete="off">
+      {% csrf_token %}
+      <label for="loginEmail">Email</label>
+      <input name='email' type="email" id="loginEmail" class='email_placeholder' value='{{email}}' required>
+
+      <label for="loginPassword" class="password_label">Senha</label>
+
+      <div class="password-wrapper">
+        <input name='password' type="password"  id="loginPassword" class='password_placeholder' value='{{password}}' required/>
+        <svg id="toggleEyeLogin" class="toggle-visibility" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" >
+          <path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>
+          <circle cx="12" cy="12" r="2.5"/>
+        </svg>
+      </div>
+
+      {% if password_is_incorrect %}
+        <p class="incorrect_msg">E-mail ou senha incorretos</p>
+      {% endif %}
+
+      <button id="login_submit" type="submit" class="submit-btn">Entrar</button>
+
+      <!--
+      <button class="google-btn">
+        <img src="{% static 'main/assets/google.png' %}" alt="Google Logo">
+        Sign in with Google
+      </button>
+      -->
+    </form>
+
+    <form action='' method='POST' id="signupForm" {% if signup %}class="active"{% endif %} autocomplete="off">
+      {% csrf_token %}
+      <label for="signupName" class="fullname_label">Nome</label>
+      <input name='name' type="text" id="signupName" class='name_placeholder' value='{{name}}' required>
+
+      <label for="signupEmail">Email</label>
+      <input name='email' type="email" id="signupEmail" class='email_placeholder' value='{{email}}' required>
+
+      <label for="signupPassword" class="password_label">Senha</label>
+      
+      <div class="password-wrapper">
+        <input name='password' type="password"  id="signupPassword" class='password_placeholder' value='{{password}}' required/>
+        <svg id="toggleEyeSignup" class="toggle-visibility" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" >
+          <path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>
+          <circle cx="12" cy="12" r="2.5"/>
+        </svg>
+      </div>
+
+      {% if email_used %}
+        <p class="incorrect_msg">E-mail já está sendo usado por outra conta.</p>
+      {% endif %}
+
+      <label for="container" class="accounttype_label"></label>
+      <input type="checkbox" name="is_teacher" id="is_teacher" {% if is_teacher %}checked{% endif %}>
+      <button id="signup_submit" type="submit" class="submit-btn">Criar conta</button>
+    </form>
+  </div>
+
+  <script>
+    function toggleForm(type) {
+      document.querySelectorAll('.form-toggle button').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('form').forEach(form => form.classList.remove('active'));
+
+      if (type === 'login') {
+        document.querySelector('button[onclick*="login"]').classList.add('active');
+        document.getElementById('loginForm').classList.add('active');
+      } else {
+        document.querySelector('button[onclick*="signup"]').classList.add('active');
+        document.getElementById('signupForm').classList.add('active');
+      }
+    }
+
+    const gray = 'var(--gray)';
+    const navy = 'var(--navy)';
+    const teacher_card = document.getElementById('teacher_card');
+    const student_card = document.getElementById('student_card');
+    const is_teacher_checkbox = document.getElementById('is_teacher');
+
+    function clearAccountType() {
+      student_card.classList.remove('selected_actype');
+      teacher_card.classList.remove('selected_actype');
+    }
+
+    function toggleAccountType(mode) {
+      clearAccountType();
+      if (mode == 'T') {
+        teacher_card.classList.add('selected_actype');
+        is_teacher_checkbox.checked = true;
+      } else if (mode == 'S') {
+        student_card.classList.add('selected_actype');
+        is_teacher_checkbox.checked = false;
+      }
+    }
+</script>
+
+<script>
+  const passwordInputLogin = document.getElementById('loginPassword');
+  const toggleEyeLogin = document.getElementById('toggleEyeLogin');
+  const passwordInputSignup = document.getElementById('signupPassword');
+  const toggleEyeSignup = document.getElementById('toggleEyeSignup');
+
+  function toggleEye() {
+    eye = event.target;
+    passwordInput = event.currentTarget.passwordInput;
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      eye.innerHTML = `
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/>
+        <line x1="4" y1="4" x2="20" y2="20" stroke="#001f3f" stroke-width="2"/>
+      `;
+    } else {
+      passwordInput.type = 'password';
+      eye.innerHTML = `
+        <path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>
+        <circle cx="12" cy="12" r="2.5"/>
+      `;
+    }
+  }
+
+  toggleEyeLogin.addEventListener('click', toggleEye, false);
+  toggleEyeLogin.passwordInput = passwordInputLogin
+  toggleEyeSignup.addEventListener('click', toggleEye, false);
+  toggleEyeSignup.passwordInput = passwordInputSignup;
+</script>
+
+</body>
+</html>

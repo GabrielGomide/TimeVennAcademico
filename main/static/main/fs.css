@@ -1,0 +1,68 @@
+body {
+    font-family: monospace;
+    background: #f0f0f0;
+    padding: 30px;
+}
+
+.container {
+    min-height: 400px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    background: #eaeaea;
+    z-index: 1;
+}
+
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.name-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.toggle {
+    width: 16px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.indent {
+    display: inline-block;
+    width: 20px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    cursor: default;
+}
+
+.actions span {
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.actions span:hover {
+    opacity: 1;
+}
+
+.hidden-row {
+    display: none;
+}

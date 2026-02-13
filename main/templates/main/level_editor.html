@@ -1,0 +1,288 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+<link rel="stylesheet" href="{% static 'main/index.css' %}">
+<title>Controle da {{edition.name}}</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f3f7f6;
+  margin: 0;
+  padding: 40px;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* CARD */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card .green-btn {
+  margin-top: auto;
+}
+
+.card-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+  align-items: start;
+}
+
+/* LIST */
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.list li {
+  margin-bottom: 14px;
+}
+
+.list button, .list a.card-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: none;
+  border-left: 6px solid rgb(52,186,156);
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #333;
+  text-decoration: none;
+}
+
+.list button:hover {
+  transform: translateY(-2px);
+}
+
+/* GREEN BUTTON */
+.green-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: rgb(52,186,156);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+.outline-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid rgb(52,186,156);
+  background: #fff;
+  color: rgb(52,186,156);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card .actions {
+  margin-bottom: 14px;
+  display: flex;
+  gap: 10px;
+}
+
+/* EMPTY */
+.empty {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  font-size: 18px;
+}
+
+.file-wrapper {
+  border: 2px dashed rgb(52,186,156);
+  border-radius: 14px;
+  padding: 15px 10px;
+  text-align: center;
+  color: rgb(52,186,156);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.image-field {
+    margin: 20px 0px 40px;
+}
+
+.file-wrapper:hover {
+  background: rgba(52,186,156,0.06);
+}
+
+.file-wrapper span {
+  display: block;
+  margin-top: 8px;
+  font-weight: normal;
+  font-size: 14px;
+  color: #555;
+}
+
+.field-block span {
+    align-items: center;
+    text-align: center;
+}
+
+input[type='file'] {
+    display: none;
+}
+
+.file-wrapper input {
+  display: none;
+}
+
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<!-- CONTROLE GERAL -->
+<div class="card" style="margin-bottom:30px">
+  <div class="card-title">Controle do {{level.name}} da {{edition.name}}</div>
+  <p style="margin:0;color:#555">Área destinada ao controle do {{level.name}} da {{edition.name}}</p>
+</div>
+
+<!-- MAIN GRID -->
+<div class="grid">
+
+
+<!-- LEFT -->
+<div class="card">
+  <div class="card-title">Fases da prova</div>
+<div class="actions">
+    <a class="green-btn" href="../create_phase/{{level.id}}">Criar fase</a>
+</div>
+  <ul class="list" id="phaseList">
+    {% for p in phases %}
+      <li>
+        <button onclick="selectPhase({{p.index}})">Fase {{p.index}}</button>
+      </li>
+    {% endfor %}
+  </ul>
+
+</div>
+
+<!-- RIGHT -->
+<div class="card" id="rightCard">
+  <div class="empty">Selecione uma fase</div>
+</div>
+
+</div>
+
+<!-- BOTTOM -->
+<div class="card" id="bottomCard">
+  <div class="empty">Selecione uma fase</div>
+</div>
+
+
+</div>
+
+<script>
+function loadDocument(event) {
+  let span = event.target.parentNode.querySelector('span');
+  span.innerText = event.target.files[0].name;
+}
+
+let phases = [];
+let currentPhaseIndex = null;
+
+{% if selected_phase_id != None %}
+  {% for p in phases %}
+      if ({{p.id}} == {{selected_phase_id}}) {
+        ind = {{p.index}};
+        selectPhase(ind);
+      }
+  {% endfor %}
+{% endif %}
+
+function selectPhase(index) {
+  let id = 0
+  {% for p in phases %}
+      if ({{p.index}} == index) {
+        id = {{p.id}};
+      }
+  {% endfor %}
+  document.getElementById("rightCard").innerHTML = `
+    <div class="card-title">Fase ${index}</div>
+    <div class="actions">
+        <a href="../add_question/${id}" class="green-btn">Adicionar questão</button>
+    </div>`;
+    let list_str = `<ul class="list">`;
+    let i = 0;
+    {% for p in phases %}
+      if ({{p.index}} == index) {
+        {% for q in p.question_set.all %}
+          i += 1;
+          list_str += `<li><a href="../create_question/{{q.id}}" class="card-btn">Questão ${i}</a></li>`;
+        {% endfor %}
+      }
+    {% endfor %}
+    list_str += '</ul>';
+    document.getElementById("rightCard").innerHTML += list_str;
+
+    
+    document.getElementById('bottomCard').innerHTML = `
+    <div class="container">
+      <div class="card-title" style="margin-bottom: 30px;">Documento da Fase ${index}</div>
+      <form action="" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label>
+        <label class='file-wrapper' for="file-input">Selecione Arquivo</label>
+        <span>Nenhum arquivo selecionado</span>
+          <input type="file" accept="*.pdf" name="exam_paper" id="file-input" onchange="loadDocument(event);">
+          <input type="number" name="phase_id" id="phase_id" readonly hidden>
+        </label>
+        <input class="green-btn" type="submit" value="Enviar" style="margin-top:30px;">
+      </form>
+    </div>
+    `;
+
+    let phase_id_input = document.getElementById('phase_id');
+    phase_id_input.value = id;
+}
+
+
+</script>
+
+</body>
+</html>

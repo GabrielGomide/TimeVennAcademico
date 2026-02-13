@@ -1,0 +1,581 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+<link rel="stylesheet" href="{% static 'main/index.css' %}">
+<link rel="stylesheet" href="{% static 'main/image_field.css' %}">
+<link rel="stylesheet" href="{% static 'main/create_question.css' %}">
+<link rel="stylesheet" href="{% static 'main/rich.css' %}">
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+
+<title>Criar questão</title>
+
+</head>
+
+<body>
+
+<div class="card">
+
+  <form method='POST' action='' enctype="multipart/form-data" id="questionForm">
+    {% csrf_token %}
+    <div class="card-title">Corpo da questão</div>
+    <input type="text" name="question_subject" placeholder="Assunto abordado" {% if question.subject %} value="{{question.subject}}" {% endif %}>
+    
+    <h2 class="rich_label">Gabarito</h2>
+    <div class="editor-container">
+      <div id="toolbarFinalAnswer" class="toolbar">
+          <button type="button" class="ql-bold"></button>
+          <button type="button" class="ql-italic"></button>
+          <button type="button" class="ql-underline"></button>
+
+          <select class="ql-color"></select>
+          <!--<select class="ql-background"></select>-->
+
+          <button id="mathBtnFinalAnswer" type="button">∫</button>
+      </div>
+
+      <div id="editorFinalAnswer" class="editor"></div>
+      <textarea name="question_final_answer" id="question_final_answer" hidden>{% if question.final_answer %}{{question.final_answer|linebreaksbr}}{% endif %}</textarea>
+    </div>
+    <!-- MAIN TEXT -->
+    <h2 class="rich_label">Texto inicial da questão</h2>
+    <div class="editor-container">
+      <div id="toolbarMainQuestion" class="toolbar">
+          <button type="button" class="ql-bold"></button>
+          <button type="button" class="ql-italic"></button>
+          <button type="button" class="ql-underline"></button>
+
+          <select class="ql-color"></select>
+          <!--<select class="ql-background"></select>-->
+
+          <button id="mathBtnMainQuestion" type="button">∫</button>
+      </div>
+
+      <div id="editorMainQuestion" class="editor"></div>
+      <textarea name="question_maintext_rich" id="question_maintext_rich" hidden>{{question.main_text}}</textarea>
+    </div>
+
+    <!-- DYNAMIC FIELDS -->
+    <div id="dynamicFieldsQuestion"></div>
+
+    <!-- ADD BUTTONS -->
+    <div class="actions">
+      <button type="button" class="green-btn" onclick="addTextQuestion()">Adicionar Texto</button>
+      <button type="button" class="outline-btn" onclick="addImgQuestion()">Adicionar Imagem</button>
+    </div>
+
+    <div class="card-title">Resolução</div>
+    <h2 class="rich_label">Texto inicial da resolução</h2>
+    <div class="editor-container">
+      <div id="toolbarMainResolution" class="toolbar">
+          <button type="button" class="ql-bold"></button>
+          <button type="button" class="ql-italic"></button>
+          <button type="button" class="ql-underline"></button>
+
+          <select class="ql-color"></select>
+          <!--<select class="ql-background"></select>-->
+
+          <button id="mathBtnMainResolution" type="button">∫</button>
+      </div>
+
+      <div id="editorMainResolution" class="editor"></div>
+      <textarea name="resolution_maintext_rich" id="resolution_maintext_rich" hidden>{{question.resolution_main_text}}</textarea>
+    </div>
+
+    <!-- DYNAMIC FIELDS -->
+    <div id="dynamicFieldsAnswer"></div>
+
+    <!-- ADD BUTTONS -->
+    <div class="actions">
+      <button type="button" class="green-btn" onclick="addTextAnswer()">Adicionar Texto</button>
+      <button type="button" class="outline-btn" onclick="addImgAnswer()">Adicionar Imagem</button>
+      <button type="button" class="green-btn" onclick="addYTAnswer()">Adicionar Vídeo do YouTube</button>
+    </div>
+
+    <div class="image-block" id="imageBlockTemplate">
+      <input type="button" class="delete-btn" onkeydown="if (event.key === 'Enter') event.preventDefault();" value="✕">
+
+      <div class="controls">
+        <div class="file_div">
+          <label>
+            <label class='file-wrapper' for="file-input">Selecione Arquivo</label>
+              <input type="file" accept="image/*" id="file-input" onchange="loadImage(event)">
+            </label>
+          </div>
+
+            <label>
+                Posição:<br><br>
+                <select onchange="setPosition(event, this.value)">
+                    <option value="Esquerda">Esquerda</option>
+                    <option value="Centro">Centro</option>
+                    <option value="Direita">Direita</option>
+                </select>
+            </label>
+
+            <label>
+                <br>Altura (px):<br><br>
+                <input type="number"
+                onkeydown="if (event.key === 'Enter') event.preventDefault();" 
+                oninput="setHeight(event, this.value)">
+            </label>
+        </div>
+
+        <input type='text' id='submittedImg' style='display: none;' readonly>
+
+        <div class="image-preview" id="preview">
+            <img id="img" />
+        </div>
+  </div>
+
+  <div class="addTextTemplate" id="addTextContainer">
+    <input type="button" class="delete-btn" onkeydown="if (event.key === 'Enter') event.preventDefault();" value="✕">
+    <div class="editor-container">
+      <div id="toolbarAddText" class="toolbar">
+          <button type="button" class="ql-bold"></button>
+          <button type="button" class="ql-italic"></button>
+          <button type="button" class="ql-underline"></button>
+
+          <select class="ql-color"></select>
+          <!--<select class="ql-background"></select>-->
+
+          <button id="mathBtnAddText" type="button">∫</button>
+      </div>
+
+      <div id="editorAddText" class="editor"></div>
+      <textarea name="addText" id="addText" hidden></textarea>
+    </div>
+  </div>
+
+  <div class="addYTTemplate" id='addYTContainer'>
+    <br>
+    <br>
+    <input type="button" class="delete-btn" onkeydown="if (event.key === 'Enter') event.preventDefault();" value="✕">
+    <input type="text" id='ytLink' placeholder="Código Embed do YouTube">
+  </div>
+
+    <!-- SUBMIT -->
+    <button type="submit" class="submit-btn">Publicar questão</button>
+  </form>
+</div>
+
+<script>
+    function loadImage(event) {
+        let file_input = event.target;
+        let parent = file_input.parentNode.parentNode.parentNode.parentNode;
+        let img = parent.querySelector('img');
+        img.src = URL.createObjectURL(event.target.files[0]);
+    }
+
+    function setPosition(event, value) {
+      let file_input = event.target;
+      let parent = file_input.parentNode.parentNode.parentNode;
+      const preview = parent.querySelector("#preview");
+
+      if (value === "Esquerda") preview.style.justifyContent = "flex-start";
+      if (value === "Centro") preview.style.justifyContent = "center";
+      if (value === "Direita") preview.style.justifyContent = "flex-end";
+    }
+
+    function setHeight(event, value) {
+      let file_input = event.target;
+      let parent = file_input.parentNode.parentNode.parentNode;
+      let img = parent.querySelector('img');
+      img.style.height = value ? value + "px" : "auto";
+    }
+</script>
+
+<script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+<script>
+document.getElementById("questionForm").addEventListener("submit", () => {
+  document.getElementById("question_maintext_rich").value = document.getElementById('editorMainQuestion').querySelector('div').innerHTML;
+  document.getElementById("resolution_maintext_rich").value = document.getElementById('editorMainResolution').querySelector('div').innerHTML;
+  document.getElementById("question_final_answer").value = document.getElementById('editorFinalAnswer').querySelector('div').innerHTML;
+
+  dynamicFieldsQuestion = document.getElementById('dynamicFieldsQuestion');
+  dynamicFieldsAnswer = document.getElementById('dynamicFieldsAnswer');
+
+  let questionAddText = dynamicFieldsQuestion.getElementsByClassName('addTextContainer');
+  let answerAddText = dynamicFieldsAnswer.getElementsByClassName('addTextContainer');
+
+  for (let i=0; i < questionAddText.length; i++) {
+    editor = questionAddText[i].querySelector('.editor');
+    textarea = questionAddText[i].querySelector('textarea');
+
+    quill = Quill.find(editor);
+    textarea.value = quill.root.innerHTML;
+  }
+  for (let i=0; i < answerAddText.length; i++) {
+    editor = answerAddText[i].querySelector('.editor');
+    textarea = answerAddText[i].querySelector('textarea');
+
+    quill = Quill.find(editor);
+    textarea.value = quill.root.innerHTML;
+  }
+});
+
+const Inline = Quill.import('blots/inline');
+const Embed = Quill.import('blots/embed');
+
+
+/* ======================
+   MATH EMBED
+====================== */
+class MathBlot extends Embed {
+    static create(latex) {
+        const node = super.create();
+        katex.render(latex, node, {
+            throwOnError: false,
+            displayMode: false
+        });
+        node.setAttribute('data-latex', latex);
+        node.classList.add('math');
+        return node;
+    }
+
+    static value(node) {
+        return node.getAttribute('data-latex');
+    }
+}
+MathBlot.blotName = 'math';
+MathBlot.tagName = 'span';
+
+Quill.register(MathBlot);
+
+/* ======================
+   INIT EDITOR
+====================== */
+const quillMainQuestion = new Quill('#editorMainQuestion', {
+    theme: 'snow',
+    modules: {
+        toolbar: '#toolbarMainQuestion'
+    }
+});
+
+const quillMainResolution = new Quill('#editorMainResolution', {
+    theme: 'snow',
+    modules: {
+        toolbar: '#toolbarMainResolution'
+    }
+});
+
+const quillFinalAnswer = new Quill('#editorFinalAnswer', {
+    theme: 'snow',
+    modules: {
+        toolbar: '#toolbarFinalAnswer'
+    }
+});
+
+{% if question %}
+  let main_text = '{{question.main_text|escapejs}}';
+  let main_resolution = '{{question.resolution_main_text|escapejs}}';
+  let final_answer = '{{question.final_answer|escapejs}}';
+
+  let mtq = quillMainQuestion.clipboard.convert(main_text);
+  quillMainQuestion.setContents(mtq, 'silent');
+
+  let mrq = quillMainResolution.clipboard.convert(main_resolution);
+  quillMainResolution.setContents(mrq, 'silent');
+
+  let faq = quillFinalAnswer.clipboard.convert(final_answer);
+  quillFinalAnswer.setContents(faq, 'silent');
+
+  /*quillMainQuestion.clipboard.dangerouslyPasteHTML(0, '{{question.main_text|escapejs}}');
+  quillMainResolution.clipboard.dangerouslyPasteHTML(0, '{{question.resolution_main_text|escapejs}}');
+  quillFinalAnswer.clipboard.dangerouslyPasteHTML(0, '{{question.final_answer|escapejs}}')*/
+{% endif %}
+
+
+/* ======================
+   MATH BUTTON
+====================== */
+let listOfMathBtnIds = ['mathBtnMainQuestion', 'mathBtnMainResolution', 'mathBtnFinalAnswer'];
+let listOfQuills = [quillMainQuestion, quillMainResolution, quillFinalAnswer];
+
+for (let i=0; i < listOfMathBtnIds.length; i++) {
+  makeMathBtn(listOfMathBtnIds[i], listOfQuills[i]);
+}
+
+function makeMathBtn(mathBtnId, quill) {
+  document.getElementById(mathBtnId).onclick = () => {
+      const latex = prompt(
+      `Escreva LaTeX:
+      \\frac{a}{b}
+      x^2
+      \\int_0^1 f(x) dx
+      \\frac{d}{dx}f(x)`);
+
+      if (!latex) return;
+
+      const range = quill.getSelection(true);
+      quill.insertEmbed(range.index, 'math', latex, 'user');
+      quill.setSelection(range.index + 1, 0);
+  };
+}
+</script>
+
+<script>
+async function urlToFile(url, fileName, mimeType) {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    
+    // Use the type from the response if not provided manually
+    const type = mimeType || blob.type; 
+
+    // Create the File object from the Blob
+    return new File([blob], fileName, { type });
+
+  } catch (error) {
+    console.error('Error converting URL to File object:', error);
+    // Handle potential CORS errors here (a common issue when fetching cross-origin resources)
+    throw new Error('Could not fetch the URL. Check for CORS issues or network problems.');
+  }
+}
+
+let file_inputs = [];
+let data_transfers = []
+let txt_obj
+
+{% for obj in question.get_question_objects %}
+  {% if obj.0 == 'txt' %}
+    [txt_obj, textarea] = addTextQuestion();
+    let aqt  = txt_obj.clipboard.convert('{{obj.1.text|escapejs}}');
+    txt_obj.setContents(aqt, 'silent');
+  {% elif obj.0 == 'img' %}
+    img_obj = addImgQuestion(); 
+    img = img_obj.getElementsByTagName('img')[0]
+    img.src = '{{obj.1.image.url}}';
+    img.style.height = '{{obj.1.height}}px';
+
+    height_input = img_obj.getElementsByTagName('input')[2];
+    height_input.value = '{{obj.1.height|add:"0"}}';
+
+    submittedImgInput = img_obj.getElementsByTagName('input')[3];
+    submittedImgInput.value = '{{obj.1.image.url}}';
+    
+    preview = img_obj.querySelector("#preview");
+    position_select = img_obj.querySelector('select');
+
+    if ({{obj.1.positioning}} === -1) { preview.style.justifyContent = "flex-start"; position_select.value = "Esquerda"; }
+    if ({{obj.1.positioning}} === 0) { preview.style.justifyContent = "center"; position_select.value = "Centro";}
+    if ({{obj.1.positioning}} === 1) { preview.style.justifyContent = "flex-end"; position_select.value = "Direita";}
+  {% endif %}
+{% endfor %}
+
+{% for obj in question.get_answer_objects %}
+  {% if obj.0 == 'txt' %}
+    [txt_obj, textarea] = addTextAnswer();
+    let aat  = txt_obj.clipboard.convert('{{obj.1.text|escapejs}}');
+    txt_obj.setContents(aat, 'silent');
+  {% elif obj.0 == 'img' %}
+    img_obj = addImgAnswer(); 
+    img = img_obj.getElementsByTagName('img')[0]
+    img.src = '{{obj.1.image.url}}';
+    img.style.height = '{{obj.1.height}}px';
+
+    height_input = img_obj.getElementsByTagName('input')[2];
+    height_input.value = '{{obj.1.height|add:"0"}}';
+
+    submittedImgInput = img_obj.getElementsByTagName('input')[3];
+    submittedImgInput.value = '{{obj.1.image.url}}';
+    
+    preview = img_obj.querySelector("#preview");
+    position_select = img_obj.querySelector('select');
+
+    if ({{obj.1.positioning}} === -1) { preview.style.justifyContent = "flex-start"; position_select.value = "Esquerda"; }
+    if ({{obj.1.positioning}} === 0) { preview.style.justifyContent = "center"; position_select.value = "Centro";}
+    if ({{obj.1.positioning}} === 1) { preview.style.justifyContent = "flex-end"; position_select.value = "Direita";}
+  {% elif obj.0 == 'yt' %} 
+    ytBlock = addYTAnswer();
+    ytLinkInput = ytBlock.querySelector('input[type="text"]');
+    ytLinkInput.value = '{{obj.1.link|safe}}';
+  {% endif %}
+{% endfor %}
+
+function addTextQuestion() {
+  return addText(document.getElementById('dynamicFieldsQuestion'), 'question');
+}
+
+function addTextAnswer() {
+  return addText(document.getElementById('dynamicFieldsAnswer'), 'answer');
+}
+
+function addImgQuestion() {
+  return addImage(document.getElementById('dynamicFieldsQuestion'), 'question');
+}
+
+function addImgAnswer() {
+  return addImage(document.getElementById('dynamicFieldsAnswer'), 'answer');
+}
+
+function addYTAnswer() {
+  return addYTInput(document.getElementById('dynamicFieldsAnswer'), 'answer');
+}
+
+function addYTInput(container, txt) {
+  let fieldIndex = container.children.length;
+
+  let block = document.getElementById('addYTContainer').cloneNode(true);
+  block.id = `${txt}_yt${fieldIndex}_block`;
+  block.style.display = 'block';
+
+  let delete_btn = block.getElementsByClassName('delete-btn')[0];
+  delete_btn.setAttribute('onclick', `delete_element_${txt}(this);`)
+
+  let ytLinkInput = block.querySelector('#ytLink');
+  ytLinkInput.name = `${txt}_yt${fieldIndex}`;
+  ytLinkInput.id = `${txt}_yt${fieldIndex}`;
+
+  container.appendChild(block);
+
+  return block;
+}
+
+function addText(container, txt) {
+  let fieldIndex = container.children.length;
+
+  let block = document.getElementById('addTextContainer').cloneNode(true);
+  block.id = `${txt}_text${fieldIndex}_block`;
+  block.style.display = 'block';
+  block.setAttribute('class', 'addTextContainer');
+
+  let toolbar = block.querySelector('#toolbarAddText');
+  toolbar.id = `${txt}_toolbar_${fieldIndex}`;
+
+  let mathBtnAddText = block.querySelector('#mathBtnAddText');
+  mathBtnAddText.id = `${txt}_mathBtn_${fieldIndex}`;
+
+  let editor = block.querySelector('#editorAddText');
+  editor.id = `${txt}_editor_${fieldIndex}`;
+
+  let textarea = block.querySelector('#addText');
+  textarea.id = `${txt}_text${fieldIndex}`;
+  textarea.name = `${txt}_text${fieldIndex}`;
+  
+  let delete_btn = block.getElementsByClassName('delete-btn')[0];
+  delete_btn.setAttribute('onclick', `delete_element_${txt}(this);`);
+
+  container.appendChild(block);
+
+  const textQuill = new Quill(`#${editor.id}`, {
+    theme: 'snow',
+    modules: {
+        toolbar: `#${toolbar.id}`
+    }
+  });
+
+  makeMathBtn(mathBtnAddText.id, textQuill);
+
+  return [textQuill, textarea];
+}
+
+function addImage(container, txt) {
+  let fieldIndex = container.children.length;
+
+  let block = document.getElementById('imageBlockTemplate').cloneNode(true);
+  block.id = `${txt}_image${fieldIndex}_block`;
+  block.style.display = 'block';
+  
+  let file_input = block.getElementsByTagName('input')[1];
+  file_input.name = `${txt}_image${fieldIndex}`;
+  file_input.id = `${txt}_image${fieldIndex}`;
+
+  let label = block.getElementsByTagName('label')[1];
+  label.setAttribute('for', `${txt}_image${fieldIndex}`);
+
+  let delete_btn = block.getElementsByClassName('delete-btn')[0];
+  delete_btn.setAttribute('onclick', `delete_element_${txt}(this);`);
+
+  let height_input = block.getElementsByTagName('input')[2];
+  height_input.name = `${txt}_imageHeight${fieldIndex}`;
+  height_input.id = `${txt}_imageHeight${fieldIndex}`;
+
+  let position_select = block.getElementsByTagName('select')[0];
+  position_select.name = `${txt}_imagePosition${fieldIndex}`;
+  position_select.id = `${txt}_imagePosition${fieldIndex}`;
+
+  let submittedImgInput = block.getElementsByTagName('input')[3];
+  submittedImgInput.name = `${txt}_submitted_image${fieldIndex}`;
+  submittedImgInput.id = `${txt}_submitted_image${fieldIndex}`;
+
+  container.appendChild(block);
+
+  return document.getElementById(`${txt}_image${fieldIndex}_block`);
+}
+
+function delete_element_question(element) {
+  delete_element(element, document.getElementById('dynamicFieldsQuestion'), 'question');
+}
+
+function delete_element_answer(element) {
+  delete_element(element, document.getElementById('dynamicFieldsAnswer'), 'answer');
+}
+
+
+function delete_element(element, dynamicFields, txt) {
+  element.parentElement.remove();
+
+  let n = dynamicFields.children.length;
+
+  for (let i=0; i < n; i++) {
+    if (dynamicFields.children[i].classList.contains('image-block')) {
+      // Image field
+      let imageBlock = dynamicFields.children[i];
+      let image_input = imageBlock.getElementsByTagName('input')[1];
+      let height_input = imageBlock.getElementsByTagName('input')[2];
+      let position_select = imageBlock.getElementsByTagName('select')[0];
+      let label = imageBlock.getElementsByTagName('label')[1];
+      let submittedImgInput = block.getElementsByTagName('input')[3];
+
+      imageBlock.id = `answer_image${i}_block`;
+
+      image_input.name = `${txt}_image${i}`;
+      image_input.id = `${txt}_image${i}`;
+
+      height_input.name = `${txt}_imageHeight${i}`;
+      height_input.id = `${txt}_imageHeight${i}`;
+
+      position_select.name = `${txt}_imagePosition${i}`;
+      position_select.id = `${txt}_imagePosition${i}`;
+
+      submittedImgInput.name = `${txt}_submitted_image${fieldIndex}`;
+      submittedImgInput.id = `${txt}_submitted_image${fieldIndex}`;
+
+      label.setAttribute('for', `${txt}_image${i}`);
+    }
+    else if (dynamicFields.children[i].classList.contains('addYTTemplate')) {
+      let ytBlock = dynamicFields.children[i];
+      ytBlock.id = `${txt}_yt${i}_block`;
+      
+      let ytLinkInput = ytBlock.querySelector('input[type="text"]');
+      ytLinkInput.id = `${txt}_yt${i}`;
+      ytLinkInput.name = `${txt}_yt${i}`;
+    }
+    else {
+      // Textarea field
+      let textBlock = dynamicFields.children[i];
+      let toolbar = textBlock.getElementsByTagName('div')[1];
+      let mathBtnAddText = textBlock.getElementsByTagName('button')[3];
+      let editor = textBlock.getElementsByTagName('div')[2];
+      let textarea = textBlock.querySelector('textarea');
+
+      textBlock.id = `${txt}_text${i}_block`;
+      toolbar.id = `${txt}_toolbar_${i}`;
+      mathBtnAddText.id = `${txt}_mathBtn_${i}`;
+      editor.id  = `${txt}_editor_${i}`;
+      textarea.name = `${txt}_text${i}`;
+      textarea.id = `${txt}_text${i}`;
+    }
+  }
+
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+  <link rel="stylesheet" href="{% static 'main/index.css' %}">
+  <title>Níveis da {{edition.name}}</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f3f7f6;
+      margin: 0;
+      padding: 50px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .main-container {
+      width: 90%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+      padding: 28px;
+      position: relative; /* important */
+    }
+
+    .back-link {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgb(52, 186, 156);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(52, 186, 156, 0.12);
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 25px;
+      color: #222;
+      text-align: center;
+    }
+
+    .exam-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 30px 0;
+    }
+
+    .exam-list li {
+      margin-bottom: 12px;
+    }
+
+    .exam-list a {
+      display: block;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: #ffffff;
+      border-left: 6px solid rgb(52, 186, 156);
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .exam-list a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    }
+
+    .create-button {
+      display: block;
+      width: 100%;
+      padding: 15px 0;
+      text-align: center;
+      background: rgb(52, 186, 156);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 12px;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(52, 186, 156, 0.4);
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .create-button:hover {
+      background: rgb(42, 166, 138);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="main-container">
+
+    <a href="../exam_editor/{{exam.id}}" class="back-link">← Voltar ao editor da {{exam.abbreviations}}</a>
+    <br><br>
+    <div class="title">Níveis da {{edition.name}}</div>
+
+    <ul class="exam-list">
+    {% for level in levels %}
+      <li><a href="../level_editor/{{level.id}}">{{level.name}}</a></li>
+    {% endfor %}
+    </ul>
+
+    <a href="../create_level/{{edition.id}}" class="create-button">Criar novo nível</a>
+  </div>
+
+</body>
+</html>

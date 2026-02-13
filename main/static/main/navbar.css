@@ -1,0 +1,48 @@
+body {
+padding:0;
+margin: 0;
+font-family: Arial, sans-serif;
+overflow-x: hidden;
+}
+
+.navbar {
+background-color: rgb(52, 186, 156);
+position: sticky;
+z-index: 1;
+top: 0;
+width: 100%;
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 0.5rem 2rem;
+margin-bottom: 30px;
+border-bottom: 1px solid rgb(21, 122, 100);
+}
+
+.navbar img {
+    height: 50px;
+}
+
+.navbar .brand a {
+color: white;
+font-family: 'Times New Roman', Times, serif;
+font-size: 1.8rem;
+text-decoration: none;
+}
+
+.nav-links {
+display: flex;
+list-style: none;
+}
+
+.nav-links li {
+position: relative;
+padding: 0.4rem 0.4rem;
+}
+
+.nav-links a, .nav-links span {
+color: white;
+text-decoration: none;
+font-family: Arial, sans-serif;
+font-weight: bold;
+}

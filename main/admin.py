@@ -5,6 +5,7 @@ from .models import *
 admin.site.register(Area)
 admin.site.register(SubArea)
 admin.site.register(Exam)
+admin.site.register(FileResource)
 admin.site.register(Edition)
 admin.site.register(Question)
 admin.site.register(QuestionTextField)

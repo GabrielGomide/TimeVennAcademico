@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponse
+from django.http import HttpResponse, Http404
 from django.db.models.functions import Lower
+import fitz
+import os
 from .models import *
 
 position_relation = {
@@ -70,6 +72,42 @@ def create_exam(request, id):
             return redirect('area_editor', id)
 
     return render(request, 'main/create_exam.html', context)
+
+def create_fileresource(request, id):
+    r = verification(request)
+    if not r[0]: return r[1]
+    else: account = r[1]
+
+    sa = SubArea.objects.get(id=id)
+    context = {
+        'sa': sa
+    }
+
+    if request.method == 'POST':
+        if request.FILES.get('fileresource'): #and request.FILES.get('fileresource_cover'):
+            fileresource = request.FILES['fileresource']
+            fileresource_name = request.POST.get('fileresource_name')
+            fileresource_desc = request.POST.get('fileresource_desc')
+            #fileresource_cover = request.FILES['fileresource_cover']
+
+            fr = FileResource(name=fileresource_name, description=fileresource_desc, 
+            subarea=sa)
+            fr.resource = fileresource
+            fr.save()
+
+            doc = fitz.open('media/' + fr.resource.name)
+            page = doc.load_page(0)
+            pix = page.get_pixmap(dpi=300)
+            pix.save(f"media/documents/capas/capa{fr.id}.png")
+            doc.close()
+
+            fr.cover_page = f"documents/capas/capa{fr.id}.png"
+            fr.save()
+
+            return redirect('area_editor', id)
+
+    return render(request, 'main/create_fileresource.html', context)
+
 
 def exam_editor(request, id):
     r = verification(request)
@@ -246,6 +284,9 @@ def add_question(request, id):
     return redirect('level_editor', phase.level.id)
 
 def see_questions(request, id):
+    if not Phase.objects.filter(id=id).exists():
+        raise Http404
+
     phase = Phase.objects.get(id=id)
 
     phase.view_count += 1
@@ -306,6 +347,9 @@ def create_level(request, id):
     return render(request, 'main/create_level.html', context)
 
 def edition_viewer(request, id):
+    if not Edition.objects.filter(id=id).exists():
+        return redirect('auth_main')
+
     edition = Edition.objects.get(id=id)
 
     context = {
@@ -316,6 +360,9 @@ def edition_viewer(request, id):
     return render(request, 'main/edition_viewer.html', context)
 
 def exam_viewer(request, id):
+    if not Exam.objects.filter(id=id).exists():
+        return redirect('auth_main')
+
     exam = Exam.objects.get(id=id)
 
     context = {
@@ -326,6 +373,9 @@ def exam_viewer(request, id):
     return render(request, 'main/exam_viewer.html', context)
 
 def subarea_viewer(request, id):
+    if not SubArea.objects.filter(id=id).exists():
+        return redirect('auth_main')
+
     subarea = SubArea.objects.get(id=id)
 
     context = {
@@ -336,6 +386,9 @@ def subarea_viewer(request, id):
     return render(request, 'main/subarea_viewer.html', context)
 
 def area_viewer(request, id):
+    if not Area.objects.filter(id=id).exists():
+        return redirect('auth_main')
+
     area = Area.objects.get(id=id)
 
     context = {
@@ -358,4 +411,54 @@ def view_accounts(request):
 
     return render(request, 'main/account.html', context)
 
+def area_resource_viewer(request, id):
+    if not Area.objects.filter(id=id).exists():
+        return redirect('auth_main')
+    
+    area = Area.objects.get(id=id)
 
+    context = {
+        'area': area,
+        'subareas': area.subarea_set.all().order_by(Lower('name')),
+        'YScroll': 0,
+    }
+
+    if request.method == "POST":
+        y_scroll = request.POST.get('YScroll')
+        fileresource_id = request.POST.get('ResourceId')
+
+        context['YScroll'] = y_scroll
+
+        if (FileResource.objects.filter(id=fileresource_id)):
+            fr = FileResource.objects.get(id=fileresource_id)
+            fr.downloads += 1
+            fr.save()
+
+    return render(request, 'main/area_resource_viewer.html', context)
+
+def single_resource_viewer(request, id):
+    if not FileResource.objects.filter(id=id).exists():
+        return redirect('auth_main')
+
+    fileresource = FileResource.objects.get(id=id)
+
+    if not fileresource.visible:
+        raise Http404
+
+    context = {
+        'fileresource': fileresource,
+        'YScroll': 0,
+    }
+
+    if request.method == "POST":
+        y_scroll = request.POST.get('YScroll')
+        context['YScroll'] = y_scroll
+
+        fileresource.downloads += 1
+        fileresource.save()
+    
+    return render(request, 'main/single_resource_viewer.html', context)
+
+def page_not_found(request, exception=None):
+    print('HERE')
+    return render(request, 'main/404.html')

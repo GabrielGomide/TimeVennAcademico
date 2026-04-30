@@ -6,6 +6,7 @@ urlpatterns = [
     path('', views.main, name='main'),
     path('area_editor/<int:id>', views.area_editor, name='area_editor'),
     path('create_exam/<int:id>', views.create_exam, name='create_exam'),
+    path('create_fileresource/<int:id>', views.create_fileresource, name='create_fileresource'),
     path('exam_editor/<int:id>', views.exam_editor, name='exam_editor'),
     path('create_edition/<int:id>', views.create_edition, name='create_edition'),
     path('level_editor/<int:id>', views.level_editor, name='level_editor'),
@@ -20,5 +21,7 @@ urlpatterns = [
     path('prova/<int:id>', views.exam_viewer, name='exam_viewer'),
     path('conteudo/<int:id>', views.subarea_viewer, name='subarea_viewer'),
     path('area/<int:id>', views.area_viewer, name='area_viewer'),
+    path('apostilas/area/<int:id>', views.area_resource_viewer, name='area_resource_viewer'),
+    path('apostilas/<int:id>', views.single_resource_viewer, name='single_resource_viewer'),
     path('contas/', views.view_accounts, name='view_accounts'),
 ]

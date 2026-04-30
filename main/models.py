@@ -44,9 +44,10 @@ class Level(models.Model):
 
 class Phase(models.Model):
     index = models.IntegerField()
-    exam_paper = models.FileField(upload_to='documents/', default=None, null=True)
+    exam_paper = models.FileField(upload_to='documents/', default=None, null=True, blank=True)
     level = models.ForeignKey(Level, on_delete=models.CASCADE)
     view_count = models.IntegerField(default=0)
+    visible = models.BooleanField(default=True)
 
     def __str__(self):
         return f'Phase {self.index} of {self.level.name} of {self.level.edition.name}'
@@ -156,3 +157,17 @@ class ResolutionYTField(models.Model):
 
     def __str__(self):
         return f'Youtube field #{self.position_in_question} of resolution of question #{self.question.id}'
+
+class FileResource(models.Model):
+    name = models.CharField(max_length=256)
+    resource = models.FileField(upload_to='documents/apostilas/', default=None, null=True)
+    cover_page = models.ImageField(upload_to='documents/capas/')
+    description = models.TextField(max_length=4096)
+    subarea = models.ForeignKey(SubArea, on_delete=models.CASCADE)
+    downloads = models.IntegerField(default=0)
+    visible = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+

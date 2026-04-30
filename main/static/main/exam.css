@@ -28,6 +28,16 @@ body {
     margin: 10px 0px;
 }
 
+@media (max-width: 768px) {
+    .question_img {
+        max-width:100%;
+    }
+    .question_img img {
+        width: 100%;
+        height: auto !important; 
+    }
+}
+
 .question-container {
     width: 80%;
     max-width: 900px;
@@ -141,7 +151,7 @@ body {
 }
 
 .text_title h1 {
-    font-family: 'Buda', serif;
+    font-family: 'Times New Roman', serif;
     font-weight: 100;
     font-size: 45px;
     margin: 10px 0px;
@@ -159,13 +169,18 @@ body {
 
 p, li, ul {
     margin: 0;
-    font-family: 'Buda', serif;
+    font-family: 'Times New Roman', serif;
 }
 
 .katex {
-  font-family: "Buda", serif !important;
+  font-family: "Times New Roman", serif !important;
 }
 
 .yt_video {
     text-align: center;
+    width: 100%;
+}
+
+.yt_video iframe {
+    max-width: 100%;
 }

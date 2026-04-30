@@ -23,13 +23,14 @@
     }
 
     .main-container {
-      width: 90%;
-      max-width: 420px;
+      width: 50%;
+      /*max-width: 420px;*/
       background: #ffffff;
       border-radius: 14px;
       box-shadow: 0 8px 25px rgba(0,0,0,0.12);
       padding: 28px;
       position: relative; /* important */
+      margin: 5px;
     }
 
     .back-link {
@@ -110,6 +111,7 @@
 
 <body>
 
+<div style="display:flex; width:80%;">
   <div class="main-container">
 
     <a href=".." class="back-link">← Voltar ao controle geral</a>
@@ -124,6 +126,20 @@
 
     <a href="../create_exam/{{sa.id}}" class="create-button">Criar nova prova</a>
   </div>
+
+  <div class="main-container">
+    <br><br>
+    <div class="title">Apostilas de {{sa.name}}</div>
+
+    <ul class="exam-list">
+    {% for fileresource in sa.fileresource_set.all %}
+      <li><a href="">{{fileresource.name}}</a></li>
+    {% endfor %}
+    </ul>
+
+    <a href="../create_fileresource/{{sa.id}}" class="create-button">Criar nova apostila</a>
+  </div>
+</div>
 
 </body>
 </html>

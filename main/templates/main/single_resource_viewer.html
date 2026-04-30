@@ -1,0 +1,200 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>{{fileresource.name}} - Time Venn</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" href="{% static 'main/index.css' %}">
+    <link rel="stylesheet" href="{% static 'main/navbar.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .resource {
+            display: flex;
+            gap: 30px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .preview {
+            flex: 1;
+            max-width: 400px;
+            min-width: 0;
+        }
+
+        .preview img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            background: #e5e7eb;
+        }
+
+        .info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            margin-bottom: 20px;
+            color: #4b5563;
+        }
+
+        .meta {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: rgb(52, 186, 156);
+            color: white;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            width: fit-content;
+        }
+
+        .download-btn:hover {
+            background: rgb(40, 160, 135);
+        }
+
+        /* hidden canvas */
+        #pdf-canvas {
+            display: none;
+        }
+
+        #YScroll {
+            display: none;
+        }
+
+        .back-link {
+          margin-left: 10px;
+          font-size: 13px;
+          font-weight: 600;
+          color: rgb(52, 186, 156);
+          text-decoration: none;
+          padding: 6px 10px;
+          border-radius: 8px;
+          transition: background 0.2s ease;
+        }
+
+        .back-link:hover {
+          background: rgba(52, 186, 156, 0.12);
+        }
+
+        /* mobile */
+        @media (max-width: 768px) {
+            .resource {
+                flex-direction: column;
+            }
+
+            .info {
+                text-align: center;
+                align-items: center;
+            }
+
+            .download-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=192,h=192,fit=crop,f=png/AGBGQz74V6f88jxy/logo-pronta-para-baixar_20241117_222853_0000-mv0DZzqj5jI5ZPgP.png">
+</nav>
+
+<a href="../../apostilas/area/{{fileresource.subarea.id}}" class="back-link">← Voltar às apostilas de {{fileresource.subarea.area.name}}</a>
+
+<form action="" method="POST" id="mainForm">
+    {% csrf_token %}
+    <div class="container">
+        <div class="resource">
+
+            <!-- LEFT -->
+            <div class="preview">
+                <img id="pdf-preview-img" src="{{fileresource.cover_page.url}}" alt="Preview do PDF">
+            </div>
+
+            <!-- RIGHT -->
+                <div class="info">
+                    <div class="title">{{fileresource.name}}</div>
+                    <div class="description">{{fileresource.description|linebreaksbr}}</div>
+
+                    <div class="meta">📥 Downloads: {{fileresource.downloads}}</div>
+                    <div class="meta">📄 Páginas: <span id="page-count">...</span></div>
+
+                    <a href="{{fileresource.resource.url}}" class="download-btn" download>
+                        Baixar Apostila
+                    </a>
+                </div>
+        </div>
+    </div>
+<input type="number" name="YScroll" id="YScroll" value=0 readonly>
+</form>
+
+<!-- hidden canvas -->
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const url = "{{fileresource.resource.url}}";
+
+    window.addEventListener("load", () => {
+        pdfjsLib.getDocument(url).promise.then(pdf => {
+            document.getElementById("page-count").textContent = pdf.numPages;
+        });
+    });
+</script>
+
+<script>
+    window.scrollTo(0, {{YScroll}});
+
+    const input = document.getElementById("YScroll");
+
+    window.addEventListener("scroll", () => {
+        input.value = window.scrollY;
+    });
+
+    document.querySelectorAll(".download-btn").forEach(link => {
+        link.addEventListener("click", function (e) {
+            document.getElementById("mainForm").submit();
+        });
+    });
+</script>
+</body>
+</html>
